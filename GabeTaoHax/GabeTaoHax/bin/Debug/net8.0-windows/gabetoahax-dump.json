@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-10 00:05:59Z",
+  "attached": true,
+  "status": "layout search",
+  "inGame": true,
+  "calibrated": false,
+  "scan": "b14201 idx-1 cal FAIL trk0 w13 sr0",
+  "localPawn": "0x3BD6783E000",
+  "localIndex": -1,
+  "localTeam": 0,
+  "localHealth": 0,
+  "localLife": 0,
+  "localOrigin": "34.04, -2128.84, -39.97",
+  "eye": "34.04, -2128.84, 24.03",
+  "viewAngles": "0.00, 0.00",
+  "matrixOk": false,
+  "walked": 13,
+  "hits": 0,
+  "drawn": 0,
+  "sensitivity": 1.60,
+  "aimReason": "disabled",
+  "aimTarget": "-",
+  "aimDelta": 0.00,
+  "aimKey": "0x1",
+  "aimMode": "Mouse",
+  "tracks": [
+  ]
+}
