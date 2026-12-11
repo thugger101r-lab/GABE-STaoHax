@@ -1,22 +1,8 @@
-=== GabeTaoHax 2026-12-10 00:08:32Z ===
-00:08:32.379  startup
-00:08:32.430  offsets.json parsed: 33
-00:08:32.436  client_dll.json parsed: 3208
-00:08:32.437  offsets applied (build 14201)
-00:08:32.489  attached pid 22704
-00:08:32.495  world changed
-00:08:32.499  layout FAIL #1 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:35.716  layout FAIL #101 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:38.920  layout FAIL #201 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:42.125  layout FAIL #301 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:45.572  layout FAIL #401 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:48.817  layout FAIL #501 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:52.034  layout FAIL #601 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:55.274  layout FAIL #701 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:58.492  layout FAIL #801 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6783E000 lay=0x10/0x70
-00:08:58.526  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=213
-00:10:12.297  layout stale - rediscover (lay=0x10/0x70)
-00:10:12.306  layout FAIL #1 why=nomatch list=0x3BCEF4B5000 pawn=0x3BD6742B000 lay=0x10/0x70
-00:10:12.431  world changed
-00:10:14.476  process gone
-00:10:14.493  attached pid 22704
+=== GabeTaoHax 2026-12-11 08:40:45Z ===
+08:40:45.432  startup
+08:40:45.509  offsets.json parsed: 33
+08:40:45.525  client_dll.json parsed: 3208
+08:40:45.527  offsets applied (build 14201)
+08:40:45.604  attached pid 10428
+08:40:45.611  world changed
+08:40:45.613  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=-1

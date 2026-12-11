@@ -27,6 +27,9 @@ namespace GabeTaoHax
         // Absolute ceiling for a list walk. Real matches never get near this.
         const int MaxScan = 0x4000;
         const int ChunkSlots = 0x200;
+        const int MaxChunks = MaxScan >> 9;
+        const int MinChunks = 4;
+        const int EmptyRun = 12;
 
         // Baked layout for the current client build.
         const int BakedChunkOff = 0x10;
@@ -63,6 +66,9 @@ namespace GabeTaoHax
         static readonly object _matrixLock = new object();
         static volatile bool _matrixOk;
         static volatile Track[] _snap = new Track[0];
+
+        static int _scanTick;
+        const int ScanEvery = 4;
 
         public static bool Attached { get; private set; }
         public static int ProcessId { get { return _pid; } }
@@ -357,14 +363,15 @@ namespace GabeTaoHax
             int empty = 0;
             bool seenChunk = false;
 
-            for (int c = 0; c < (MaxScan >> 9); c++)
+            for (int c = 0; c < MaxChunks; c++)
             {
                 ulong chunk = ChunkAt(chunkOff, c);
                 if (!ValidPtr(chunk))
                 {
-                    // Never give up on the first two chunks; one bad pointer read
-                    // used to abort the whole scan.
-                    if (seenChunk && ++empty >= 6) break;
+                    // Never give up on the first few chunks; one bad pointer read
+                    // used to abort the whole scan. Real matches allocate sparsely
+                    // at the top of the list, so a short empty run means nothing.
+                    if (c >= MinChunks && seenChunk && ++empty >= EmptyRun) break;
                     continue;
                 }
 
@@ -538,12 +545,12 @@ namespace GabeTaoHax
             bool seenChunk = false;
             bool sawLocal = false;
 
-            for (int c = 0; c < (MaxScan >> 9); c++)
+            for (int c = 0; c < MaxChunks; c++)
             {
                 ulong chunk = ChunkAt(_chunkOff, c);
                 if (!ValidPtr(chunk))
                 {
-                    if (seenChunk && ++empty >= 6) break;
+                    if (c >= MinChunks && seenChunk && ++empty >= EmptyRun) break;
                     continue;
                 }
 
@@ -600,11 +607,12 @@ namespace GabeTaoHax
                 if (found >= 0) { LocalIndex = found; sawLocal = true; }
             }
 
-            // Only a genuinely broken layout earns a rediscovery.
+            // Only a genuinely broken layout earns a rediscovery. The layout is
+            // build-level, so give it a long leash before rebuilding it.
             if (LocalPawn != 0)
             {
                 if (sawLocal) _localMiss = 0;
-                else if (++_localMiss > 900)
+                else if (++_localMiss > 4000)
                 {
                     Log.Line("layout stale - rediscover (lay=0x" + _chunkOff.ToString("X") + "/0x" +
                              _stride.ToString("X") + ")");
@@ -765,12 +773,13 @@ namespace GabeTaoHax
             }
 
             if (!Calibrated && !DiscoverLayout()) { Status = "layout search"; return; }
-            if (!VerifyLayout()) { Status = "layout search"; return; }
+
+            VerifyLayout();
 
             if (LocalPawn == 0) return;
 
             Status = "ok";
-            Rescan();
+            if (++_scanTick % ScanEvery == 0) Rescan();
         }
 
         // ------------------------------------------------------------------ info
