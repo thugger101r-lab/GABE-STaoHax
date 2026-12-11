@@ -1,0 +1,8 @@
+=== GabeTaoHax 2026-12-12 00:19:45Z ===
+00:19:45.470  startup
+00:19:45.557  offsets.json parsed: 33
+00:19:45.564  client_dll.json parsed: 3208
+00:19:45.565  offsets applied (build 14201)
+00:19:45.634  attached pid 2500
+00:19:45.642  world changed
+00:19:45.644  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=-1
