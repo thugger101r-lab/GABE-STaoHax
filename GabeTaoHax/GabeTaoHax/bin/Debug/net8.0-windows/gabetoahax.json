@@ -24,6 +24,6 @@
   "EndKey": 120,
   "PanelLeft": 12,
   "PanelTop": 367,
-  "PanelHidden": false,
+  "PanelHidden": true,
   "DrawDistance": 8000
 }
