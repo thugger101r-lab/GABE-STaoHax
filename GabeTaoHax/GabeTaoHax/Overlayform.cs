@@ -92,6 +92,7 @@ namespace GabeTaoHax
             _running = true;
             _thread = new Thread(RenderLoop);
             _thread.IsBackground = true;
+            _thread.Priority = ThreadPriority.AboveNormal;
             _thread.Start();
         }
 
@@ -174,10 +175,10 @@ namespace GabeTaoHax
                         if (_cfg.NoFlash) GameData.ApplyNoFlash();
                         Aim.Tick(_cfg);
 
-                        SafeInvalidate();
+                        if ((tick % 3) == 0) SafeInvalidate();
                     }
                     catch (Exception ex) { Log.Line("loop: " + ex.Message); }
-                    Thread.Sleep(7);
+                    Thread.Sleep(5);
                 }
             }
             finally { Native.timeEndPeriod(1); }
@@ -200,7 +201,7 @@ namespace GabeTaoHax
             try
             {
                 Graphics g = e.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.SmoothingMode = SmoothingMode.None;
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
                 GameData.Drawn = 0;
@@ -320,6 +321,9 @@ namespace GabeTaoHax
                 Track player = players[i];
                 if (player.Pawn == GameData.LocalPawn) continue;
 
+                // A corpse keeps its pawn in the list for seconds. Track it, don't draw it.
+                if (player.Health <= 0 || player.Life != 0) continue;
+
                 bool mate = GameData.LocalTeam >= 2 && player.Team == GameData.LocalTeam;
                 if (filter && mate) continue;
                 if (useDistance && player.Distance > _cfg.DrawDistance) continue;
@@ -357,8 +361,12 @@ namespace GabeTaoHax
         {
             float radius = (float)Math.Tan(_cfg.AimFov * Math.PI / 180.0) * (Height / 2f) / 0.9f;
             if (radius < 4) return;
+
+            SmoothingMode prev = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             g.DrawEllipse(GetPen(120, 255, 255, 255, 1f),
                 Width / 2f - radius, Height / 2f - radius, radius * 2, radius * 2);
+            g.SmoothingMode = prev;
         }
 
         private void DrawPanel(Graphics g, Track[] players)
@@ -380,7 +388,7 @@ namespace GabeTaoHax
             }
 
             string[] lines = BuildLines(players);
-            int width = 230;
+            int width = 250;
             int height = 20 + lines.Length * 13;
 
             using (GraphicsPath path = Rounded(new Rectangle(left, top, width, height), 5))

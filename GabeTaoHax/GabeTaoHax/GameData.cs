@@ -69,6 +69,16 @@ namespace GabeTaoHax
 
         static int _scanTick;
         const int ScanEvery = 4;
+        static int _discoverTick;
+        const int DiscoverEvery = 8;
+
+        public static int RejTeam;
+        public static int RejHp;
+        public static int RejNode;
+        public static int RejOrigin;
+        public static int RejCtrl;
+        public static int RejRound;
+        public static int RejWeak;
 
         public static bool Attached { get; private set; }
         public static int ProcessId { get { return _pid; } }
@@ -189,21 +199,27 @@ namespace GabeTaoHax
             return new Vec2(BitConverter.ToSingle(b, 0), BitConverter.ToSingle(b, 4));
         }
 
+        // UTF-8, non-ASCII tolerated. A player name must never disqualify a pawn.
         static string ReadString(ulong addr, int max)
         {
             byte[] b = ReadBytes(addr, max);
             if (b == null || b.Length == 0) return "";
-            StringBuilder sb = new StringBuilder();
-            foreach (byte c in b)
+
+            int len = 0;
+            while (len < b.Length && b[len] != 0) len++;
+            if (len == 0) return "";
+
+            string s = Encoding.UTF8.GetString(b, 0, len);
+            StringBuilder sb = new StringBuilder(s.Length);
+            foreach (char c in s)
             {
-                if (c == 0) break;
-                if (c < 32 || c > 126) break;
-                sb.Append((char)c);
+                if (c < 32) continue;
+                sb.Append(c);
             }
-            return sb.ToString();
+            return sb.ToString().Trim();
         }
 
-        static bool Printable(string s) { return !string.IsNullOrEmpty(s) && s.Length >= 2; }
+        static bool Printable(string s) { return !string.IsNullOrEmpty(s); }
 
         // ------------------------------------------------------------------ attach
         public static void Detach()
@@ -319,7 +335,23 @@ namespace GabeTaoHax
             return true;
         }
 
+        // The local controller always knows its own pawn slot. One read beats
+        // a full search, and it is correct the instant you respawn.
+        static void SyncIndex()
+        {
+            if (LocalPawn == 0 || !ValidPtr(LocalController)) return;
+
+            int h = ReadInt(LocalController + Offsets.m_hPlayerPawn);
+            int want = h & 0x7FFF;
+            if (h == 0 || want <= 0 || want >= MaxScan) return;
+
+            ulong a = SlotAddr(want);
+            if (a != 0 && ReadPtr(a) == LocalPawn) LocalIndex = want;
+        }
+
         // ------------------------------------------------------------------ chunk reads
+        // Short reads advance instead of aborting: one flaky page must not make
+        // the rest of the chunk invisible for the whole scan.
         static byte[] ReadBlock(ulong chunk, int total)
         {
             const int piece = 0x4000;
@@ -332,7 +364,6 @@ namespace GabeTaoHax
                 if (part == null || part.Length == 0) break;
                 Buffer.BlockCopy(part, 0, all, got, part.Length);
                 got += part.Length;
-                if (part.Length < n) break;
             }
             if (got == 0) return null;
             if (got == total) return all;
@@ -346,10 +377,11 @@ namespace GabeTaoHax
 
             if (c == 0)
             {
-                if (_chunk0Off == chunkOff && ValidPtr(_chunk0)) return _chunk0;
-                ulong fresh = ReadPtr(_list + (ulong)chunkOff);
-                if (ValidPtr(fresh)) { _chunk0 = fresh; _chunk0Off = chunkOff; }
-                return fresh;
+                // Chunk 0 is reallocated when the list grows, so the cached copy
+                // goes stale and points at freed memory. Re-read it every time.
+                ulong live = ReadPtr(_list + (ulong)chunkOff);
+                if (ValidPtr(live)) { _chunk0 = live; _chunk0Off = chunkOff; return live; }
+                return _chunk0Off == chunkOff ? _chunk0 : 0;
             }
 
             return ReadPtr(_list + (ulong)chunkOff + (ulong)(c * 8));
@@ -411,17 +443,11 @@ namespace GabeTaoHax
 
             if (!ValidPtr(pawn))
             {
-                // No pawn yet (menu / loading). Adopt the baked layout blind and
-                // let the walk fill in the index when the pawn appears.
                 Lock(_chunkOff, _stride, _entOff, -1);
                 return true;
             }
 
-            // 1. baked layout, straight away
-            int idx = FindSlot(_chunkOff, _stride, _entOff, pawn);
-            if (idx >= 0) { Lock(_chunkOff, _stride, _entOff, idx); return true; }
-
-            // 2. controller tells us the index, so only probe slots
+            // 1. controller tells us the index, so only probe slots
             if (ValidPtr(LocalController))
             {
                 int h = ReadInt(LocalController + Offsets.m_hPlayerPawn);
@@ -437,6 +463,10 @@ namespace GabeTaoHax
                             }
                 }
             }
+
+            // 2. baked layout, full search
+            int idx = FindSlot(_chunkOff, _stride, _entOff, pawn);
+            if (idx >= 0) { Lock(_chunkOff, _stride, _entOff, idx); return true; }
 
             // 3. other chunk offsets on the baked stride
             foreach (int co in ChunkOffs)
@@ -487,34 +517,45 @@ namespace GabeTaoHax
         }
 
         // ------------------------------------------------------------------ scan
+        // Two independent identity proofs. The controller's own pawn handle is the
+        // primary; the pawn's owner handle is the fallback when the controller is
+        // momentarily stale (side switch, respawn, re-point).
         static bool TryPawn(ulong p, int idx, out Track t)
         {
             t = null;
             if (!ValidPtr(p)) return false;
 
             int team = ReadByte(p + Offsets.m_iTeamNum);
-            if (team < 2 || team > 3) return false;
+            if (team < 2 || team > 3) { RejTeam++; return false; }
 
+            // 0 is a dead body; the pawn, node and origin are still good.
             int health = ReadInt(p + Offsets.m_iHealth);
-            if (health < 1 || health > 100) return false;
+            if (health < 0 || health > 100) { RejHp++; return false; }
 
             ulong node = ReadPtr(p + Offsets.m_pGameSceneNode);
-            if (!ValidPtr(node)) return false;
+            if (!ValidPtr(node)) { RejNode++; return false; }
 
             Vec3 org = ReadVec(node + Offsets.m_vecAbsOrigin);
-            if (!Plausible(org)) return false;
+            if (!Plausible(org)) { RejOrigin++; return false; }
 
             int ctrl = ReadInt(p + Offsets.m_hController);
-            if (ctrl == 0) return false;
+            if (ctrl == 0) { RejCtrl++; return false; }
 
             ulong caddr = SlotAddr(ctrl & 0x7FFF);
-            if (caddr == 0) return false;
+            if (caddr == 0) { RejCtrl++; return false; }
             ulong cptr = ReadPtr(caddr);
-            if (!ValidPtr(cptr)) return false;
-            if ((ReadInt(cptr + Offsets.m_hPlayerPawn) & 0x7FFF) != idx) return false;
+            if (!ValidPtr(cptr)) { RejCtrl++; return false; }
 
+            bool roundTrip = (ReadInt(cptr + Offsets.m_hPlayerPawn) & 0x7FFF) == idx;
+            if (!roundTrip)
+            {
+                if (ReadInt(p + Offsets.m_hOwnerEntity) != ctrl) { RejRound++; return false; }
+                RejWeak++;
+            }
+
+            // Name is decoration: never let it disqualify a proven pawn.
             string name = ReadString(cptr + Offsets.m_iszPlayerName, 32);
-            if (!Printable(name)) return false;
+            if (name.Length == 0) name = "0x" + p.ToString("X");
 
             t = new Track
             {
@@ -535,6 +576,7 @@ namespace GabeTaoHax
         {
             Walked = 0;
             ScanHits = 0;
+            RejTeam = RejHp = RejNode = RejOrigin = RejCtrl = RejRound = RejWeak = 0;
 
             if (!ValidPtr(_list)) { _snap = new Track[0]; return; }
 
@@ -599,20 +641,28 @@ namespace GabeTaoHax
                 }
             }
 
-            // Lost the index (respawn / spectate). Recover it with a cheap targeted
-            // search instead of throwing the whole layout away.
+            // Lost the index (respawn / spectate). The controller usually hands it
+            // back for free; the search is only a fallback.
             if (!sawLocal && LocalPawn != 0 && LocalIndex < 0)
             {
-                int found = FindSlot(_chunkOff, _stride, _entOff, LocalPawn);
-                if (found >= 0) { LocalIndex = found; sawLocal = true; }
+                SyncIndex();
+                if (LocalIndex >= 0) sawLocal = true;
+                else
+                {
+                    int found = FindSlot(_chunkOff, _stride, _entOff, LocalPawn);
+                    if (found >= 0) { LocalIndex = found; sawLocal = true; }
+                }
             }
 
-            // Only a genuinely broken layout earns a rediscovery. The layout is
-            // build-level, so give it a long leash before rebuilding it.
+            // Only a genuinely broken layout earns a rediscovery, and only while
+            // alive. A corpse is not in the list, so a dead player would otherwise
+            // burn the counter and throw away a perfectly good layout.
             if (LocalPawn != 0)
             {
+                bool alive = LocalHealth > 0 && LocalLife == 0;
+
                 if (sawLocal) _localMiss = 0;
-                else if (++_localMiss > 4000)
+                else if (alive && ++_localMiss > 4000)
                 {
                     Log.Line("layout stale - rediscover (lay=0x" + _chunkOff.ToString("X") + "/0x" +
                              _stride.ToString("X") + ")");
@@ -625,12 +675,14 @@ namespace GabeTaoHax
                 }
             }
 
+            // Alive-but-unseen tracks get the normal grace. Dead ones go straight
+            // away, otherwise a corpse sits in the list for its whole lifetime.
             for (int i = Players.Count - 1; i >= 0; i--)
             {
                 Track t = Players[i];
-                if (t.Seen) continue;
+                if (t.Seen && t.Health > 0) continue;
                 t.Misses++;
-                if (t.Misses > 3) { _byPawn.Remove(t.Pawn); Players.RemoveAt(i); }
+                if (t.Misses > (t.Health > 0 ? 3 : 1)) { _byPawn.Remove(t.Pawn); Players.RemoveAt(i); }
             }
 
             _snap = Players.ToArray();
@@ -772,13 +824,21 @@ namespace GabeTaoHax
                 Log.Line("build " + Build + " (baked " + Offsets.BakedBuild + ")");
             }
 
-            if (!Calibrated && !DiscoverLayout()) { Status = "layout search"; return; }
+            // Calibration: adopt blind with no pawn, otherwise search on a throttle.
+            if (!Calibrated)
+            {
+                if (LocalPawn == 0) Lock(_chunkOff, _stride, _entOff, -1);
+                else if (++_discoverTick % DiscoverEvery == 0) DiscoverLayout();
 
+                if (!Calibrated) { Status = "layout search"; Drawn = 0; return; }
+            }
+
+            SyncIndex();
             VerifyLayout();
 
             if (LocalPawn == 0) return;
 
-            Status = "ok";
+            Status = LocalHealth > 0 && LocalLife == 0 ? "ok" : "dead";
             if (++_scanTick % ScanEvery == 0) Rescan();
         }
 
@@ -787,10 +847,11 @@ namespace GabeTaoHax
         {
             get
             {
-                return string.Format("b{0} idx{1} cal {2} trk{3} w{4} sr{5} lay{6:X}/{7:X}",
+                return string.Format("b{0} idx{1} cal {2} trk{3} w{4} sr{5} lay{6:X}/{7:X} rj{8}/{9}/{10}/{11}/{12}/{13} wk{14}",
                     Build, LocalIndex,
                     Calibrated ? "OK" : "FAIL",
-                    Players.Count, Walked, ScanHits, _chunkOff, _stride);
+                    Players.Count, Walked, ScanHits, _chunkOff, _stride,
+                    RejTeam, RejHp, RejNode, RejOrigin, RejCtrl, RejRound, RejWeak);
             }
         }
 

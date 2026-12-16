@@ -28,7 +28,7 @@ namespace GabeTaoHax
         public float AimBoneOffset { get; set; } = 0f;
         public float AimFov { get; set; } = 4f;
         public float AimSmooth { get; set; } = 3.5f;
-        public float AimMaxDistance { get; set; } = 3000f;
+        public float AimMaxDistance { get; set; } = 8000f;
         public float AimDeadzone { get; set; } = 0.4f;
         public float Sensitivity { get; set; } = 0f;
 
@@ -68,6 +68,7 @@ namespace GabeTaoHax
                         if (cfg.AimDeadzone <= 0) cfg.AimDeadzone = 0.4f;
                         if (cfg.AimSmooth < 1f) cfg.AimSmooth = 3.5f;
                         if (cfg.AimFov <= 0) cfg.AimFov = 4f;
+                        if (cfg.AimMaxDistance < 1000f) cfg.AimMaxDistance = 8000f;
                         if (cfg.DrawDistance < 500f) cfg.DrawDistance = 8000f;
                         if (string.IsNullOrEmpty(cfg.AimBone)) cfg.AimBone = "stomach";
                         if (cfg.PanelLeft < 0) cfg.PanelLeft = 12;

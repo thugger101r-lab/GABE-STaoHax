@@ -2,7 +2,7 @@
   "WallEnabled": true,
   "AimEnabled": false,
   "Radar": true,
-  "NoFlash": true,
+  "NoFlash": false,
   "TeamCheck": true,
   "EspName": true,
   "EspDistance": true,
@@ -13,7 +13,7 @@
   "AimBoneOffset": 0,
   "AimFov": 4,
   "AimSmooth": 3.5,
-  "AimMaxDistance": 3000,
+  "AimMaxDistance": 8000,
   "AimDeadzone": 0.4,
   "Sensitivity": 0,
   "WallKey": 117,
@@ -24,6 +24,6 @@
   "EndKey": 120,
   "PanelLeft": 12,
   "PanelTop": 367,
-  "PanelHidden": true,
+  "PanelHidden": false,
   "DrawDistance": 8000
 }

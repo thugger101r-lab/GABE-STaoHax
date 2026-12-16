@@ -1,66 +1,9 @@
-=== GabeTaoHax 2026-12-13 13:24:24Z ===
-13:24:24.693  startup
-13:24:24.779  offsets.json parsed: 33
-13:24:24.795  client_dll.json parsed: 3208
-13:24:24.797  offsets applied (build 14201)
-13:24:24.883  attached pid 3924
-13:24:24.889  world changed
-13:24:24.891  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=-1
-13:29:23.997  layout stale - rediscover (lay=0x10/0x70)
-13:29:24.010  layout FAIL #1 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:27.307  layout FAIL #101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:30.598  layout FAIL #201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:33.924  layout FAIL #301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:37.254  layout FAIL #401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:40.584  layout FAIL #501 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:43.883  layout FAIL #601 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:47.201  layout FAIL #701 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:50.530  layout FAIL #801 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:53.866  layout FAIL #901 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:29:57.182  layout FAIL #1001 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:00.491  layout FAIL #1101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:03.803  layout FAIL #1201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:07.115  layout FAIL #1301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:10.434  layout FAIL #1401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:13.739  layout FAIL #1501 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:17.054  layout FAIL #1601 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:20.374  layout FAIL #1701 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:23.697  layout FAIL #1801 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:27.017  layout FAIL #1901 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:30.337  layout FAIL #2001 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:33.649  layout FAIL #2101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:36.966  layout FAIL #2201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:40.296  layout FAIL #2301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:43.598  layout FAIL #2401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:46.907  layout FAIL #2501 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:50.213  layout FAIL #2601 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:53.531  layout FAIL #2701 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:30:56.864  layout FAIL #2801 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:00.163  layout FAIL #2901 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:03.496  layout FAIL #3001 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:06.834  layout FAIL #3101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:10.147  layout FAIL #3201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:13.467  layout FAIL #3301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:16.789  layout FAIL #3401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:20.099  layout FAIL #3501 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:23.423  layout FAIL #3601 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:26.749  layout FAIL #3701 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:30.081  layout FAIL #3801 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:33.405  layout FAIL #3901 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:36.711  layout FAIL #4001 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:40.031  layout FAIL #4101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:43.350  layout FAIL #4201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:46.672  layout FAIL #4301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:49.978  layout FAIL #4401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:53.309  layout FAIL #4501 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:56.624  layout FAIL #4601 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:31:59.937  layout FAIL #4701 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:03.260  layout FAIL #4801 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:06.600  layout FAIL #4901 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:09.929  layout FAIL #5001 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:13.262  layout FAIL #5101 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:16.608  layout FAIL #5201 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:19.931  layout FAIL #5301 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:23.358  layout FAIL #5401 why=nomatch list=0x50AFD4F5800 pawn=0x50B66625000 lay=0x10/0x70
-13:32:24.895  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=352
-13:33:07.074  dump written 7
+=== GabeTaoHax 2026-12-16 11:03:41Z ===
+11:03:41.037  startup
+11:03:41.109  offsets.json parsed: 33
+11:03:41.117  client_dll.json parsed: 3208
+11:03:41.119  offsets applied (build 14201)
+11:03:41.175  attached pid 17804
+11:03:41.183  world changed
+11:03:41.184  layout OK chunkOff=0x10 stride=0x70 entOff=0x0 idx=-1
+11:06:57.680  dump written 20
